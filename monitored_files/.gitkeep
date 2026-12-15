@@ -1,0 +1,2 @@
+# This file exists only so Git tracks the monitored_files/ directory.
+# Real monitored files are excluded by .gitignore.

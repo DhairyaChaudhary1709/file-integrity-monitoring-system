@@ -1,0 +1,36 @@
+# .gitattributes
+# ---------------
+# Tells Git how to handle line endings so the project works consistently
+# on both Windows (CRLF) and Linux/macOS (LF).
+#
+# 'text=auto' lets Git normalize line endings in the repository to LF,
+# and convert to the OS native style on checkout — no manual configuration needed.
+
+# Default: auto-detect text files and normalize line endings
+*           text=auto
+
+# Python source files — always LF in the repo
+*.py        text eol=lf
+
+# Web files — always LF in the repo
+*.html      text eol=lf
+*.css       text eol=lf
+*.js        text eol=lf
+
+# Config and documentation — always LF in the repo
+*.md        text eol=lf
+*.txt       text eol=lf
+*.cfg       text eol=lf
+*.ini       text eol=lf
+*.toml      text eol=lf
+*.example   text eol=lf
+.gitignore  text eol=lf
+
+# Binary files — never touch line endings
+*.db        binary
+*.pyc       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary

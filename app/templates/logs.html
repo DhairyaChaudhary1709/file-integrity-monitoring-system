@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Event Logs{% endblock %}
+{% block page_title %}Event Logs{% endblock %}
+
+{% block content %}
+
+<!-- ===== Page Header ===== -->
+<div class="page-header">
+  <h1><i class="bi bi-journal-text me-2" style="color:var(--fg-cyan)"></i>Event Logs</h1>
+  <p>Audit trail of all file integrity events — most recent first</p>
+</div>
+
+<!-- ===== Filter Toolbar ===== -->
+<div class="fg-card mb-3">
+  <div class="table-toolbar">
+    <input type="text" class="fg-input" id="logSearch" placeholder="Search by filename or path…"
+           oninput="applyLogFilters()" style="max-width:300px" aria-label="Search logs"/>
+
+    <select class="fg-select" id="logTypeFilter" onchange="applyLogFilters()" aria-label="Filter by event type">
+      <option value="">All Event Types</option>
+      <option value="ADDED">Added</option>
+      <option value="MODIFIED">Modified</option>
+      <option value="DELETED">Deleted</option>
+      <option value="RESTORED">Restored</option>
+      <option value="REBASELINED">Rebaselined</option>
+      <option value="REMOVED">Removed</option>
+    </select>
+
+    <button class="fg-btn fg-btn-outline fg-btn-sm" onclick="loadLogs()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+
+    <span class="ms-auto" style="font-size:0.78rem;color:var(--fg-text-muted)" id="logCountLabel"></span>
+  </div>
+</div>
+
+<!-- ===== Logs Table ===== -->
+<div class="fg-card p-0">
+  <div class="fg-table-wrapper">
+    <table class="fg-table" id="logsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>Event</th>
+          <th>File</th>
+          <th>Old Hash</th>
+          <th>New Hash</th>
+        </tr>
+      </thead>
+      <tbody id="logsTableBody">
+        <tr>
+          <td colspan="6" class="text-center" style="padding:40px;color:var(--fg-text-muted)">
+            Loading…
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", loadLogs);
+</script>
+{% endblock %}

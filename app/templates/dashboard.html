@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ===== Page Header ===== -->
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+  <div>
+    <h1><i class="bi bi-speedometer2 me-2" style="color:var(--fg-cyan)"></i>Dashboard</h1>
+    <p>Real-time SHA-256 file integrity overview</p>
+  </div>
+  <button class="fg-btn fg-btn-primary" id="scanNowBtn" onclick="scanNow()">
+    <i class="bi bi-shield-check"></i> Scan Now
+  </button>
+</div>
+
+<!-- ===== Stat Cards Row ===== -->
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-xl-2">
+    <div class="stat-card stat-total">
+      <div class="stat-icon"><i class="bi bi-files"></i></div>
+      <div class="stat-value" id="countTotal">—</div>
+      <div class="stat-label">Total Files</div>
+      <div class="stat-sub">being monitored</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="stat-card stat-ok">
+      <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+      <div class="stat-value" id="countOK">—</div>
+      <div class="stat-label">Secure</div>
+      <div class="stat-sub">hash matches baseline</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="stat-card stat-modified">
+      <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="stat-value" id="countModified">—</div>
+      <div class="stat-label">Modified</div>
+      <div class="stat-sub">hash mismatch detected</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-2">
+    <div class="stat-card stat-deleted">
+      <div class="stat-icon"><i class="bi bi-file-x"></i></div>
+      <div class="stat-value" id="countDeleted">—</div>
+      <div class="stat-label">Deleted</div>
+      <div class="stat-sub">missing from disk</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="stat-card stat-integrity" style="height:100%">
+      <div class="stat-icon"><i class="bi bi-percent"></i></div>
+      <div class="stat-value" id="integrityPct">—</div>
+      <div class="stat-label">Integrity Score</div>
+      <div class="integrity-bar-track">
+        <div class="integrity-bar-fill" id="integrityBar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Charts + Recent Events Row ===== -->
+<div class="row g-3 mb-4">
+
+  <!-- Donut chart -->
+  <div class="col-md-4">
+    <div class="fg-card" style="height:100%">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-pie-chart me-1"></i>File Status</span>
+      </div>
+      <div class="chart-wrapper" style="height:200px">
+        <canvas id="donutChart"></canvas>
+        <div class="donut-center">
+          <div class="donut-pct" id="donutPct">—</div>
+          <div class="donut-label">secure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity chart -->
+  <div class="col-md-8">
+    <div class="fg-card" style="height:100%">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-activity me-1"></i>Recent Event Activity</span>
+        <span class="fg-badge badge-added" style="font-size:0.65rem">last 100 events</span>
+      </div>
+      <div style="height:200px">
+        <canvas id="activityChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Recent Security Events ===== -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-clock-history me-1"></i>Recent Events</span>
+        <a href="{{ url_for('main.logs') }}" class="fg-btn fg-btn-outline fg-btn-sm">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div id="recentEventsList">
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-clock"></i></div>
+          <div class="empty-title">Loading events…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick add file -->
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-file-earmark-plus me-1"></i>Add File to Monitoring</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--fg-text-muted);margin-bottom:12px">
+        Files must be inside the authorized <code style="color:var(--fg-cyan)">MONITOR_ROOT</code> directory.
+      </p>
+      <div class="d-flex gap-2">
+        <input type="text" class="fg-input" id="filepathInput"
+               placeholder="Absolute path to file…"
+               aria-label="File path to monitor" />
+        <button class="fg-btn fg-btn-primary" onclick="addFile()" style="flex-shrink:0">
+          <i class="bi bi-plus-circle"></i> Add
+        </button>
+      </div>
+      <div id="addFeedback" style="margin-top:8px;min-height:24px"></div>
+
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--fg-navy-border)">
+        <div class="fg-card-title mb-2"><i class="bi bi-info-circle me-1"></i>Authorized Root</div>
+        <code id="monitorRootDisplay" style="font-size:0.75rem;color:var(--fg-cyan-dim);word-break:break-all">
+          Loading…
+        </code>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

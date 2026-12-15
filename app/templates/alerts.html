@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Security Alerts{% endblock %}
+{% block page_title %}Security Alerts{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+  <div>
+    <h1><i class="bi bi-shield-exclamation me-2" style="color:var(--fg-cyan)"></i>Security Alerts</h1>
+    <p>Integrity violations detected during file scans</p>
+  </div>
+  <button class="fg-btn fg-btn-outline" id="markAllReadBtn" onclick="markAllRead()">
+    <i class="bi bi-check2-all"></i> Mark All Read
+  </button>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4" id="alertSummaryCards">
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="border-top:3px solid var(--fg-modified)">
+      <div class="stat-icon" style="background:var(--fg-modified-bg);color:var(--fg-modified)"><i class="bi bi-exclamation-octagon"></i></div>
+      <div class="stat-value" id="countCritical" style="color:var(--fg-modified)">—</div>
+      <div class="stat-label">Critical</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="border-top:3px solid #f97316">
+      <div class="stat-icon" style="background:rgba(249,115,22,0.12);color:#f97316"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="stat-value" id="countHigh" style="color:#f97316">—</div>
+      <div class="stat-label">High</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="border-top:3px solid var(--fg-deleted)">
+      <div class="stat-icon" style="background:var(--fg-deleted-bg);color:var(--fg-deleted)"><i class="bi bi-info-circle"></i></div>
+      <div class="stat-value" id="countMedium" style="color:var(--fg-deleted)">—</div>
+      <div class="stat-label">Medium</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="border-top:3px solid var(--fg-text-muted)">
+      <div class="stat-icon" style="background:rgba(100,116,139,0.12);color:var(--fg-text-muted)"><i class="bi bi-bell-slash"></i></div>
+      <div class="stat-value" id="countUnread" style="color:var(--fg-text-muted)">—</div>
+      <div class="stat-label">Unread</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Toolbar -->
+<div class="fg-card mb-3">
+  <div class="table-toolbar">
+    <input type="text" class="fg-input" id="alertSearch" placeholder="Search by filename or path…"
+           oninput="applyAlertFilters()" style="max-width:280px" aria-label="Search alerts"/>
+    <select class="fg-select" id="severityFilter" onchange="applyAlertFilters()" aria-label="Filter by severity">
+      <option value="">All Severities</option>
+      <option value="CRITICAL">Critical</option>
+      <option value="HIGH">High</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+    <select class="fg-select" id="readFilter" onchange="applyAlertFilters()" aria-label="Filter by read status">
+      <option value="">All</option>
+      <option value="false">Unread</option>
+      <option value="true">Read</option>
+    </select>
+    <button class="fg-btn fg-btn-outline fg-btn-sm" onclick="initAlerts()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+    <span class="ms-auto" style="font-size:0.78rem;color:var(--fg-text-muted)" id="alertCountLabel"></span>
+  </div>
+</div>
+
+<!-- Alert List -->
+<div id="alertListContainer">
+  <div class="fg-card">
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-arrow-repeat"></i></div>
+      <div class="empty-title">Loading alerts…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Security Activity Timeline -->
+<div class="fg-card mt-4">
+  <div class="fg-card-header">
+    <span class="fg-card-title"><i class="bi bi-activity me-1"></i>Security Activity Timeline</span>
+    <span class="fg-badge badge-added" style="font-size:0.65rem">last 20 alerts</span>
+  </div>
+  <div id="alertTimeline">
+    <div class="empty-state" style="padding:24px">
+      <div class="empty-sub">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Alert Detail Modal -->
+<div class="fg-modal-backdrop" id="alertDetailModal" role="dialog" aria-modal="true">
+  <div class="fg-modal" style="max-width:580px">
+    <div class="fg-modal-header">
+      <div class="fg-modal-title"><i class="bi bi-shield-exclamation me-2" style="color:var(--fg-cyan)"></i>Alert Details</div>
+      <button class="fg-modal-close" onclick="closeAlertModal()" aria-label="Close">&times;</button>
+    </div>
+    <div id="alertDetailContent"></div>
+    <div class="fg-modal-footer" id="alertDetailActions"></div>
+  </div>
+</div>
+
+{% endblock %}

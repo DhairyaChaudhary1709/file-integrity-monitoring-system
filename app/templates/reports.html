@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-file-earmark-bar-graph me-2" style="color:var(--fg-cyan)"></i>Reports</h1>
+  <p>Export file integrity data as PDF or CSV</p>
+</div>
+
+<div class="row g-4">
+
+  <!-- Summary cards (loaded from /api/status) -->
+  <div class="col-12">
+    <div class="row g-3" id="reportSummary">
+      <div class="col-6 col-md-3">
+        <div class="stat-card stat-total">
+          <div class="stat-icon"><i class="bi bi-files"></i></div>
+          <div class="stat-value" id="rTotal">—</div>
+          <div class="stat-label">Total Monitored</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card stat-ok">
+          <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+          <div class="stat-value" id="rSecure">—</div>
+          <div class="stat-label">Secure</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card stat-modified">
+          <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+          <div class="stat-value" id="rModified">—</div>
+          <div class="stat-label">Modified</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card stat-deleted">
+          <div class="stat-icon"><i class="bi bi-file-x"></i></div>
+          <div class="stat-value" id="rDeleted">—</div>
+          <div class="stat-label">Deleted</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export panel -->
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-download me-1"></i>Export Report</span>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--fg-text-muted);margin-bottom:20px">
+        Reports include monitored files with SHA-256 hashes, security alerts and event history.
+        Generated from live database records at the time of export.
+      </p>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="/api/reports/pdf" class="fg-btn fg-btn-primary" id="pdfBtn"
+           download style="text-decoration:none">
+          <i class="bi bi-file-earmark-pdf"></i> Download PDF
+        </a>
+        <a href="/api/reports/csv" class="fg-btn fg-btn-outline" id="csvBtn"
+           download style="text-decoration:none">
+          <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+        </a>
+      </div>
+
+      <div style="margin-top:16px;font-size:0.75rem;color:var(--fg-text-muted)">
+        <i class="bi bi-info-circle me-1"></i>
+        Report timestamp: <span id="reportTs">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report contents description -->
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-list-check me-1"></i>Report Contents</span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--fg-text-secondary);line-height:2">
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>Report generation timestamp</div>
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>Summary counts (total, secure, modified, deleted)</div>
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>All monitored files with integrity status</div>
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>Baseline and current SHA-256 hashes</div>
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>Security alerts (last 200) with severity</div>
+        <div><i class="bi bi-check2 me-2" style="color:var(--fg-ok)"></i>Event log (last 200 entries)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const files = await apiFetch("/api/status");
+    const total    = files.length;
+    const secure   = files.filter(f => f.status === "OK").length;
+    const modified = files.filter(f => f.status === "MODIFIED").length;
+    const deleted  = files.filter(f => f.status === "DELETED").length;
+    document.getElementById("rTotal").textContent    = total;
+    document.getElementById("rSecure").textContent   = secure;
+    document.getElementById("rModified").textContent = modified;
+    document.getElementById("rDeleted").textContent  = deleted;
+    document.getElementById("reportTs").textContent  = new Date().toUTCString();
+  } catch (_) {}
+});
+</script>
+{% endblock %}

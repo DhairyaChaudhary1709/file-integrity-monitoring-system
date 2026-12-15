@@ -1,0 +1,11 @@
+This is sample1.txt – a test file for the File Integrity Monitoring System.
+
+You can add this file to the FIMS watchlist to try out the monitoring feature.
+
+Steps to test:
+  1. Run the app:  python run.py
+  2. Open http://127.0.0.1:5000 in your browser.
+  3. Add the absolute path to this file in the dashboard.
+  4. Click "Scan Now" to verify the baseline hash is captured.
+  5. Edit this file (add or remove a line) and save.
+  6. Click "Scan Now" again – the status should change to MODIFIED.

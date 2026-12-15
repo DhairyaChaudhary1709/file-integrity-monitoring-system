@@ -1,0 +1,148 @@
+# =============================================================================
+# .gitignore — File Integrity Monitoring System
+# =============================================================================
+# This file tells Git which files and folders NOT to track.
+# Anything listed here stays on your local machine only.
+# =============================================================================
+
+
+# =============================================================================
+# Python runtime artefacts
+# =============================================================================
+
+# Compiled bytecode – Python generates these automatically, never commit them
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extension builds
+*.so
+*.pyd
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+MANIFEST
+
+
+# =============================================================================
+# Virtual environments
+# =============================================================================
+
+# Standard venv names – none of these should be committed
+venv/
+.venv/
+env/
+.env_venv/
+ENV/
+env.bak/
+venv.bak/
+
+
+# =============================================================================
+# Environment variable files  ← MOST IMPORTANT: never commit secrets
+# =============================================================================
+
+# .env holds SECRET_KEY and other sensitive settings
+.env
+
+# IDE-specific env override files
+.env.local
+.env.*.local
+
+
+# =============================================================================
+# Runtime database files
+# =============================================================================
+
+# The SQLite database is created fresh by running the app.
+# Committing it would expose monitored-file paths from the developer's machine.
+*.db
+*.sqlite
+*.sqlite3
+
+# Keep the database folder itself so Git tracks the directory
+!app/database/__init__.py
+
+
+# =============================================================================
+# Testing and coverage artefacts
+# =============================================================================
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+nosetests.xml
+test-results/
+
+
+# =============================================================================
+# Monitored files — private file contents must not leak into version control
+# =============================================================================
+
+# Exclude everything inside monitored_files/ EXCEPT the two safe demo samples.
+# This prevents accidental commits of real files a user may have added for testing.
+monitored_files/*
+!monitored_files/sample1.txt
+!monitored_files/sample2.txt
+# Keep the directory itself visible to Git
+!monitored_files/.gitkeep
+
+
+# =============================================================================
+# Log files
+# =============================================================================
+
+*.log
+*.log.*
+logs/
+
+
+# =============================================================================
+# IDE and editor files
+# =============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+
+# =============================================================================
+# Miscellaneous
+# =============================================================================
+
+# pip download cache
+pip-wheel-metadata/
+share/python-wheels/
+
+# mypy type checker cache
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyright type checker
+pyrightconfig.json

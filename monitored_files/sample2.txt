@@ -1,0 +1,12 @@
+This is sample2.txt – another test file for FIMS.
+
+Cybersecurity Concept: File Integrity Monitoring
+-------------------------------------------------
+SHA-256 (Secure Hash Algorithm 256-bit) produces a unique 64-character
+hexadecimal string for any input. Even a single character change produces
+a completely different hash — this property is called the avalanche effect.
+
+FIMS stores the original hash as a "baseline" and compares every new scan
+against it. Any mismatch signals tampering or corruption.
+
+Try modifying this file and running a scan to see FIMS in action!

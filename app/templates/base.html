@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FileGuard{% endblock %} — FileGuard</title>
+
+  {% if demo_mode %}
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  {% endif %}
+
+
+  <!--
+    All assets are served locally from app/static/vendor/ so the application
+    works offline (e.g. during a college demo without internet access).
+  -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ================================================================
+     SIDEBAR
+     ================================================================ -->
+<aside id="sidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <!-- Shield SVG logo — inline so it always renders, no external request -->
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="30" height="30">
+        <path d="M16 2L4 7v9c0 7.18 5.18 13.9 12 15.5C22.82 29.9 28 23.18 28 16V7L16 2z"
+              fill="rgba(0,212,255,0.15)" stroke="currentColor" stroke-width="1.8"/>
+        <polyline points="11,16 14.5,19.5 21,13" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">FileGuard</div>
+      <div class="brand-sub">Integrity Monitor</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <ul class="list-unstyled mb-0">
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
+           href="{{ url_for('main.dashboard') }}">
+          <i class="bi bi-speedometer2"></i>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.files' %}active{% endif %}"
+           href="{{ url_for('main.files') }}">
+          <i class="bi bi-files"></i>
+          <span class="nav-label">Monitored Files</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.logs' %}active{% endif %}"
+           href="{{ url_for('main.logs') }}">
+          <i class="bi bi-journal-text"></i>
+          <span class="nav-label">Event Logs</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.alerts' %}active{% endif %}"
+           href="{{ url_for('main.alerts') }}" id="alertsNavLink">
+          <i class="bi bi-shield-exclamation"></i>
+          <span class="nav-label">
+            Alerts
+            <!-- Unread badge — updated by JS -->
+            <span id="alertNavBadge" class="fg-badge badge-modified ms-1"
+                  style="font-size:0.65rem;padding:1px 6px;display:none">0</span>
+          </span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.reports' %}active{% endif %}"
+           href="{{ url_for('main.reports') }}">
+          <i class="bi bi-file-earmark-bar-graph"></i>
+          <span class="nav-label">Reports</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}"
+           href="{{ url_for('main.settings') }}">
+          <i class="bi bi-gear"></i>
+          <span class="nav-label">Settings</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+  <!-- Collapse toggle -->
+  <div class="sidebar-footer">
+    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Collapse sidebar"
+            aria-label="Toggle sidebar">
+      <i class="bi bi-layout-sidebar-reverse"></i>
+    </button>
+  </div>
+
+</aside>
+
+<!-- Mobile backdrop -->
+<div id="sidebarBackdrop"></div>
+
+<!-- ================================================================
+     TOPBAR
+     ================================================================ -->
+<header id="topbar">
+  <div class="d-flex align-items-center gap-3">
+    <!-- Mobile hamburger -->
+    <button id="mobileMenuBtn" aria-label="Open menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <span class="topbar-title">{% block page_title %}FileGuard{% endblock %}</span>
+  </div>
+
+  <div class="topbar-right">
+    <!-- System status indicator — updated by JS -->
+    <div class="system-status" id="systemStatus">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Active</span>
+    </div>
+
+    <!-- Last scan time — updated by JS -->
+    <span class="last-scan-chip" id="lastScanChip">
+      <i class="bi bi-clock"></i>
+      <span id="lastScanText">—</span>
+    </span>
+
+    {% if demo_mode %}
+    <form method="post" action="{{ url_for('main.logout') }}" class="ms-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button class="btn btn-outline-light btn-sm" type="submit" title="Sign out">
+        <i class="bi bi-box-arrow-right"></i> Sign out
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+
+<!-- ================================================================
+     MAIN CONTENT
+     ================================================================ -->
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ================================================================
+     TOAST NOTIFICATION CONTAINER
+     ================================================================ -->
+<div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ================================================================
+     SCRIPTS — served locally
+     ================================================================ -->
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

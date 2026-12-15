@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Monitored Files{% endblock %}
+{% block page_title %}Monitored Files{% endblock %}
+
+{% block content %}
+
+<!-- ===== Page Header ===== -->
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+  <div>
+    <h1><i class="bi bi-files me-2" style="color:var(--fg-cyan)"></i>Monitored Files</h1>
+    <p>Add, inspect and manage files under SHA-256 integrity protection</p>
+  </div>
+  <button class="fg-btn fg-btn-primary" onclick="openAddModal()">
+    <i class="bi bi-file-earmark-plus"></i> Add File
+  </button>
+</div>
+
+<!-- ===== Filter Toolbar ===== -->
+<div class="fg-card mb-3">
+  <div class="table-toolbar">
+    <input type="text" class="fg-input" id="searchInput" placeholder="Search by filename or path…"
+           oninput="applyFilters()" style="max-width:320px" aria-label="Search files"/>
+    <select class="fg-select" id="statusFilter" onchange="applyFilters()" aria-label="Filter by status">
+      <option value="">All Statuses</option>
+      <option value="OK">Secure (OK)</option>
+      <option value="MODIFIED">Modified</option>
+      <option value="DELETED">Deleted</option>
+    </select>
+    <button class="fg-btn fg-btn-outline fg-btn-sm" onclick="scanNow()">
+      <i class="bi bi-shield-check"></i> Scan Now
+    </button>
+    <span class="ms-auto" style="font-size:0.78rem;color:var(--fg-text-muted)" id="fileCountLabel"></span>
+  </div>
+</div>
+
+<!-- ===== Files Table ===== -->
+<div class="fg-card p-0">
+  <div class="fg-table-wrapper">
+    <table class="fg-table" id="filesTable">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Status</th>
+          <th>Baseline Hash</th>
+          <th>Current Hash</th>
+          <th>Last Checked</th>
+          <th style="text-align:center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody">
+        <tr class="loading-row">
+          <td colspan="6" class="text-center" style="padding:40px;color:var(--fg-text-muted)">
+            <i class="bi bi-arrow-repeat" style="font-size:1.5rem;display:block;margin-bottom:8px"></i>
+            Loading…
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================================================================
+     ADD FILE MODAL
+     ================================================================ -->
+<div class="fg-modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="fg-modal">
+    <div class="fg-modal-header">
+      <div class="fg-modal-title" id="addModalTitle">
+        <i class="bi bi-file-earmark-plus me-2" style="color:var(--fg-cyan)"></i>Add File to Monitoring
+      </div>
+      <button class="fg-modal-close" onclick="closeAddModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <p style="font-size:0.82rem;color:var(--fg-text-secondary);margin-bottom:16px">
+      Enter the absolute path to a file inside the authorized monitoring directory.
+      FIMS will compute and store its SHA-256 hash as the trusted baseline.
+    </p>
+
+    <label style="font-size:0.78rem;color:var(--fg-text-muted);margin-bottom:6px;display:block">
+      File Path
+    </label>
+    <input type="text" class="fg-input" id="modalFilepathInput"
+           placeholder="e.g. C:\Users\student\monitored_files\report.txt"
+           aria-label="Absolute file path" />
+
+    <div id="addModalFeedback" style="margin-top:10px;min-height:20px;font-size:0.82rem"></div>
+
+    <div style="margin-top:12px;font-size:0.75rem;color:var(--fg-text-muted)">
+      <i class="bi bi-lock me-1"></i>
+      Authorized root: <code id="addModalRoot" style="color:var(--fg-cyan-dim)">—</code>
+    </div>
+
+    <div class="fg-modal-footer">
+      <button class="fg-btn fg-btn-outline" onclick="closeAddModal()">Cancel</button>
+      <button class="fg-btn fg-btn-primary" onclick="submitAddFile()">
+        <i class="bi bi-plus-circle"></i> Add File
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     FILE DETAIL MODAL
+     ================================================================ -->
+<div class="fg-modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="fg-modal" style="max-width:600px">
+    <div class="fg-modal-header">
+      <div class="fg-modal-title" id="detailModalTitle">
+        <i class="bi bi-file-earmark-text me-2" style="color:var(--fg-cyan)"></i>File Details
+      </div>
+      <button class="fg-modal-close" onclick="closeDetailModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <div id="detailModalContent"><!-- populated by JS --></div>
+
+    <div class="fg-modal-footer" id="detailModalActions"><!-- populated by JS --></div>
+  </div>
+</div>
+
+<!-- ================================================================
+     CONFIRM DIALOG (rebaseline / remove)
+     ================================================================ -->
+<div class="fg-modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="fg-modal" style="max-width:420px">
+    <div class="fg-modal-header">
+      <div class="fg-modal-title" id="confirmTitle">Confirm Action</div>
+      <button class="fg-modal-close" onclick="closeConfirmModal()" aria-label="Close">&times;</button>
+    </div>
+    <p id="confirmMessage" style="color:var(--fg-text-secondary);font-size:0.9rem;margin:0"></p>
+    <div class="fg-modal-footer">
+      <button class="fg-btn fg-btn-outline" onclick="closeConfirmModal()">Cancel</button>
+      <button class="fg-btn" id="confirmOkBtn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     FILE HISTORY MODAL
+     ================================================================ -->
+<div class="fg-modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+  <div class="fg-modal" style="max-width:700px">
+    <div class="fg-modal-header">
+      <div class="fg-modal-title" id="historyModalTitle">
+        <i class="bi bi-clock-history me-2" style="color:var(--fg-cyan)"></i>Change History
+      </div>
+      <button class="fg-modal-close" onclick="closeHistoryModal()" aria-label="Close">&times;</button>
+    </div>
+
+    <!-- filename shown here -->
+    <div id="historyFileInfo" style="font-size:0.8rem;color:var(--fg-text-muted);margin-bottom:12px"></div>
+
+    <!-- history table -->
+    <div class="fg-table-wrapper" style="max-height:300px;overflow-y:auto;margin-bottom:4px">
+      <table class="fg-table" id="historyTable">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Event</th>
+            <th>Severity</th>
+            <th>Old Hash</th>
+            <th>New Hash</th>
+            <th>Classification</th>
+            <th style="text-align:center">Note</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- investigation note form — shown when user clicks Add Note on a row -->
+    <div id="historyNoteForm" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--fg-navy-border)">
+      <div style="font-size:0.8rem;font-weight:600;color:var(--fg-text-secondary);margin-bottom:10px">
+        Investigation Note —
+        <span id="noteEntryLabel" style="color:var(--fg-cyan);font-weight:400"></span>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:0.75rem;color:var(--fg-text-muted);display:block;margin-bottom:4px">Classification</label>
+        <select class="fg-select" id="noteClassification" style="width:100%;max-width:260px">
+          <option value="unclassified">Unclassified</option>
+          <option value="expected">Expected (authorised change)</option>
+          <option value="unexpected">Unexpected (investigate further)</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:0.75rem;color:var(--fg-text-muted);display:block;margin-bottom:4px">Notes (optional, max 1000 characters)</label>
+        <textarea class="fg-input" id="noteText" rows="3" maxlength="1000"
+                  placeholder="Describe what caused this change, e.g. routine software update…"
+                  style="resize:vertical;font-size:0.82rem"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="fg-btn fg-btn-primary fg-btn-sm" onclick="saveHistoryNote()">
+          <i class="bi bi-check2"></i> Save Note
+        </button>
+        <button class="fg-btn fg-btn-outline fg-btn-sm" onclick="cancelHistoryNote()">Cancel</button>
+        <span id="noteFeedback" style="font-size:0.78rem"></span>
+      </div>
+    </div>
+
+    <div class="fg-modal-footer">
+      <button class="fg-btn fg-btn-outline" onclick="closeHistoryModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

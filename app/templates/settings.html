@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <h1><i class="bi bi-gear me-2" style="color:var(--fg-cyan)"></i>Monitoring Settings</h1>
+  <p>Configure scan behaviour and notification preferences</p>
+</div>
+
+<div class="row g-4">
+
+  <!-- Scan Settings -->
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-clock me-1"></i>Scan Configuration</span>
+      </div>
+
+      <!-- Scheduler Status -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:12px;background:var(--fg-navy);border-radius:var(--border-radius-sm);">
+        <div class="status-dot" id="schedulerDot"></div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:600;color:var(--fg-text-primary)" id="schedulerStatusText">Checking…</div>
+          <div style="font-size:0.75rem;color:var(--fg-text-muted)">Background scanner</div>
+        </div>
+      </div>
+
+      <!-- Scan Interval -->
+      <label style="font-size:0.78rem;color:var(--fg-text-muted);margin-bottom:6px;display:block">
+        Scan Interval (seconds)
+      </label>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+        <input type="number" class="fg-input" id="scanIntervalInput"
+               min="5" max="3600" step="5" style="max-width:120px"
+               aria-label="Scan interval in seconds"/>
+        <button class="fg-btn fg-btn-primary" onclick="saveScanInterval()">
+          <i class="bi bi-check2"></i> Apply
+        </button>
+      </div>
+      <div style="font-size:0.72rem;color:var(--fg-text-muted)" id="intervalHint">
+        Range: 5 – 3600 seconds (1 hour). Changes take effect immediately.
+      </div>
+      <div id="settingsFeedback" style="margin-top:8px;min-height:18px;font-size:0.82rem"></div>
+
+      <!-- Timing info -->
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--fg-navy-border)">
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Last Scan</span>
+          <span class="modal-detail-value" id="lastScanDisplay">—</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Next Scan</span>
+          <span class="modal-detail-value" id="nextScanDisplay">—</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Monitor Root</span>
+          <span class="modal-detail-value" id="monitorRootDisplay" style="font-size:0.72rem;color:var(--fg-cyan-dim);word-break:break-all">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Settings -->
+  <div class="col-lg-6">
+    <div class="fg-card">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-bell me-1"></i>Notifications</span>
+      </div>
+
+      <!-- Browser notifications toggle -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--fg-navy-border)">
+        <div>
+          <div style="font-size:0.9rem;color:var(--fg-text-primary);font-weight:500">Browser Notifications</div>
+          <div style="font-size:0.75rem;color:var(--fg-text-muted);margin-top:2px">
+            Notify when a new CRITICAL or HIGH alert is detected
+          </div>
+        </div>
+        <!-- Toggle switch -->
+        <label style="cursor:pointer;position:relative;display:inline-block;width:44px;height:24px;">
+          <input type="checkbox" id="browserNotifToggle" onchange="saveBrowserNotif()"
+                 style="opacity:0;width:0;height:0;position:absolute"/>
+          <span id="toggleTrack" style="
+            position:absolute;inset:0;border-radius:12px;
+            background:var(--fg-navy-border);transition:.2s;
+          "></span>
+          <span id="toggleThumb" style="
+            position:absolute;left:3px;bottom:3px;
+            width:18px;height:18px;border-radius:50%;
+            background:#fff;transition:.2s;
+          "></span>
+        </label>
+      </div>
+
+      <!-- Browser permission info -->
+      <div id="notifPermInfo" style="margin-top:14px;font-size:0.78rem;color:var(--fg-text-muted)">
+        <i class="bi bi-info-circle me-1"></i>
+        Browser notification permission must be granted by the user.
+        FileGuard will only request permission when you enable this setting.
+      </div>
+      <div id="notifPermStatus" style="margin-top:8px;font-size:0.78rem"></div>
+    </div>
+
+    <!-- About card -->
+    <div class="fg-card mt-3">
+      <div class="fg-card-header">
+        <span class="fg-card-title"><i class="bi bi-info-circle me-1"></i>About</span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--fg-text-secondary);line-height:1.8">
+        <div><strong style="color:var(--fg-text-primary)">FileGuard</strong> — File Integrity Monitoring System</div>
+        <div>SHA-256 hashing · SQLite · Flask · APScheduler</div>
+        <div style="margin-top:8px;color:var(--fg-text-muted)">B.Tech Cybersecurity — 2nd Year Project</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

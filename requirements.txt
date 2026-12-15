@@ -1,0 +1,11 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+APScheduler==3.10.4
+Werkzeug==3.0.3
+gunicorn==23.0.0
+fpdf2==2.9.0
+fonttools==4.69.1
+# fpdf2 declares Pillow as a dependency for optional image embedding.
+# FileGuard PDF reports contain no images; Pillow is included here so
+# pip check passes on CI. It has no effect on report generation.
+Pillow

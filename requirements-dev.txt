@@ -1,0 +1,20 @@
+# =============================================================================
+# requirements-dev.txt — Development and testing dependencies
+# =============================================================================
+#
+# These packages are only needed for local development and running tests.
+# They are NOT required to run the application in production.
+#
+# Install with:
+#   pip install -r requirements.txt -r requirements-dev.txt
+# =============================================================================
+
+# -r includes all production dependencies first
+-r requirements.txt
+
+# --- Testing -----------------------------------------------------------------
+pytest==8.2.2              # Test runner
+pytest-cov==5.0.0          # Coverage reports alongside pytest
+
+# --- Environment variable loading --------------------------------------------
+python-dotenv==1.0.1       # Loads .env files into os.environ automatically
